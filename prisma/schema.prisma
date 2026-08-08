@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Medicine {
+  id            Int        @id @default(autoincrement())
+  name          String
+  supplier      String?
+  costPrice     Float
+  sellingPrice  Float
+  stock         Int
+  active        Boolean    @default(true)
+  lastUpdatedBy String?
+  lastUpdatedAt DateTime?
+  saleItems     SaleItem[]
+}
+
+model Sale {
+  id          Int        @id @default(autoincrement())
+  billNo      Int        @unique
+  totalAmount Float
+  totalProfit Float      @default(0)
+  staffName   String?
+  isCancelled Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  items       SaleItem[]
+}
+
+model SaleItem {
+  id           Int      @id @default(autoincrement())
+  saleId       Int
+  medicineId   Int
+  quantity     Int
+  sellingPrice Float
+  costPrice    Float
+  discount     Float    @default(0)
+  finalAmount  Float?
+  profit       Float
+  medicine     Medicine @relation(fields: [medicineId], references: [id])
+  sale         Sale     @relation(fields: [saleId], references: [id])
+}
+
+model ClientStatus {
+  id        Int      @id @default(autoincrement())
+  userid    String   @default("hanifbhai123") @unique
+  status    Boolean  @default(false)
+  lastcheck DateTime @default(now())
+}
